@@ -9,8 +9,8 @@ async function bootstrap() {
   const config = app.get(ConfigService);
   const logger = new Logger('Bootstrap');
 
-  const port = config.get<number>('PORT', 3001);
-  const webOrigin = config.get<string>('WEB_ORIGIN', 'http://localhost:5173');
+  const port = config.get<number>('PORT', 4001);
+  const webOrigin = config.get<string>('WEB_ORIGIN', 'http://localhost:4000');
 
   app.setGlobalPrefix('api');
   app.enableCors({ origin: webOrigin, credentials: true });

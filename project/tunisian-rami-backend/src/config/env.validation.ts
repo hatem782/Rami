@@ -19,7 +19,7 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
     );
   }
 
-  const port = Number(config.PORT ?? 3001);
+  const port = Number(config.PORT ?? 4001);
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error(`Invalid PORT: ${String(config.PORT)}`);
   }

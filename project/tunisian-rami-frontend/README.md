@@ -30,7 +30,7 @@ Vite + React + TypeScript + Tailwind frontend for Tunisian Rami.
 - `npm run lint` - oxlint
 
 ## Environment (Vite, browser-exposed)
-- `VITE_API_BASE_URL` - backend REST base (e.g. `http://localhost:3001/api`)
+- `VITE_API_BASE_URL` - backend REST base (e.g. `http://localhost:4001/api`)
 - `VITE_SOCKET_URL` - backend Socket.IO URL
 
 ## Architecture boundaries
