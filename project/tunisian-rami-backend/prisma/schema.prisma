@@ -1,0 +1,12 @@
+// Prisma 6.3.1 - do not upgrade to Prisma 7 for this project setup.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Phase 1 foundation: schema placeholder.
+// Domain models (players, rooms, games) will be added in later phases.
