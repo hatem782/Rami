@@ -30,6 +30,19 @@ export class GameService {
     return this.requireEngine(gameId).layoutMelds(playerId, melds);
   }
 
+  getPlayerIds(gameId: string): string[] {
+    return this.requireEngine(gameId).getState().playerOrder.slice();
+  }
+
+  getStateVersion(gameId: string): number {
+    return this.requireEngine(gameId).getState().stateVersion;
+  }
+
+  isPlayerInGame(gameId: string, playerId: string): boolean {
+    const engine = this.engines.get(gameId);
+    return Boolean(engine && engine.getState().playerOrder.includes(playerId));
+  }
+
   removeGame(gameId: string): void {
     this.engines.delete(gameId);
   }
