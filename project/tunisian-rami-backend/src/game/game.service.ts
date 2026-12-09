@@ -1,4 +1,36 @@
 import { Injectable } from '@nestjs/common';
+import { CreateGameOptions, GameEngine, MeldInput } from './domain/game-engine';
+import { PlayerGameView } from './domain/types';
 
 @Injectable()
-export class GameService {}
+export class GameService {
+  private readonly engines = new Map<string, GameEngine>();
+
+  createGame(options: CreateGameOptions): GameEngine {
+    const engine = GameEngine.create(options);
+    this.engines.set(options.gameId, engine);
+    return engine;
+  }
+
+  getEngine(gameId: string): GameEngine | undefined {
+    return this.engines.get(gameId);
+  }
+
+  requireEngine(gameId: string): GameEngine {
+    const engine = this.engines.get(gameId);
+    if (!engine) throw new Error('game_not_found');
+    return engine;
+  }
+
+  getView(gameId: string, playerId: string): PlayerGameView {
+    return this.requireEngine(gameId).getPlayerView(playerId);
+  }
+
+  layoutMelds(gameId: string, playerId: string, melds: MeldInput[]) {
+    return this.requireEngine(gameId).layoutMelds(playerId, melds);
+  }
+
+  removeGame(gameId: string): void {
+    this.engines.delete(gameId);
+  }
+}
