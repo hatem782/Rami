@@ -202,11 +202,7 @@ export class RoomsService {
     room.gameId = gameId;
     room.status = 'in_progress';
     this.touch(room);
-    const engineView = engine.getPlayerView(playerId);
-    const pending = engine.getState().dealerDiscardDone
-      ? engineView
-      : { ...engineView, allowedActions: ['dealer_discard'] };
-    return { room, view: pending };
+    return { room, view: engine.getPlayerView(playerId) };
   }
 
   toView(room: Room): RoomView {

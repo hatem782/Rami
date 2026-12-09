@@ -3,6 +3,12 @@ import { io, type Socket } from 'socket.io-client';
 const SOCKET_URL = import.meta.env.VITE_SOCKET_URL ?? 'http://localhost:4001';
 
 let socket: Socket | null = null;
+let currentToken: string | undefined;
+
+export function setSocketToken(token: string | undefined): void {
+  currentToken = token;
+  if (socket) socket.auth = { token };
+}
 
 export function getSocket(): Socket {
   if (!socket) {
@@ -10,6 +16,7 @@ export function getSocket(): Socket {
       autoConnect: false,
       transports: ['websocket', 'polling'],
       withCredentials: true,
+      auth: { token: currentToken },
     });
   }
   return socket;
@@ -17,6 +24,7 @@ export function getSocket(): Socket {
 
 export function connectSocket(): Socket {
   const s = getSocket();
+  s.auth = { token: currentToken };
   if (!s.connected) s.connect();
   return s;
 }

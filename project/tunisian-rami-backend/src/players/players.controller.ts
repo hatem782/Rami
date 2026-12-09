@@ -6,9 +6,12 @@ import {
   Post,
   UnauthorizedException,
 } from '@nestjs/common';
+import { IsString, Length } from 'class-validator';
 import { PlayersService } from './players.service';
 
 class CreateGuestDto {
+  @IsString()
+  @Length(1, 40)
   displayName!: string;
 }
 

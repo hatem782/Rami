@@ -606,6 +606,7 @@ export class GameEngine {
       totalRounds: this.state.rules.totalRounds,
       openingMinimum: this.state.rules.openingMinimum,
       discardThreshold: this.state.discardThreshold,
+      dealerDiscardDone: this.state.dealerDiscardDone,
       myPlayerId: playerId,
       hasOpened: player.hasOpened,
       myHand: player.hand.slice(),
@@ -619,6 +620,7 @@ export class GameEngine {
         cards: m.cards.slice(),
       })),
       scores,
+      winnerPlayerIds: this.state.winnerPlayerIds.slice(),
       allowedActions: this.allowedActions(player),
     };
   }
@@ -626,6 +628,12 @@ export class GameEngine {
   private allowedActions(player: PlayerState): string[] {
     if (this.state.currentPlayerId !== player.playerId) return [];
     const actions: string[] = [];
+    if (!this.state.dealerDiscardDone) {
+      if (player.playerId === this.state.dealerPlayerId) {
+        actions.push('dealer_discard');
+      }
+      return actions;
+    }
     if (this.state.turnStatus === 'must_draw') {
       actions.push('draw_from_pile');
       if (

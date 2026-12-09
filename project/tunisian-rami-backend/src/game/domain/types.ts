@@ -123,6 +123,7 @@ export interface PlayerGameView {
   totalRounds: number;
   openingMinimum: number;
   discardThreshold: number;
+  dealerDiscardDone: boolean;
   myPlayerId: string;
   hasOpened: boolean;
   myHand: CardInstance[];
@@ -132,5 +133,6 @@ export interface PlayerGameView {
   discardPileCount: number;
   tableMelds: Meld[];
   scores: Record<string, number>;
+  winnerPlayerIds: string[];
   allowedActions: string[];
 }
