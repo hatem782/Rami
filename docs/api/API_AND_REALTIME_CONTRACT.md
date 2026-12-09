@@ -8,7 +8,8 @@ Backend is authoritative. All actions are validated server-side. Views are compu
 - Guest auth header: `x-guest-token: <token>`
 - Socket auth: `io(url, { auth: { token } })`
 - Every game action may include `expectedVersion`; a mismatch is rejected with `stale_state`.
-- Errors use `{ ok: false, code, message }`; socket rejections also emit `action:rejected`.
+- Game-action errors emit `action:rejected { action, code, message }` and return an ack `{ ok: false, code, message }` on success `{ ok: true }`.
+- Room/lobby events (`room:*`) currently reject by throwing (no `action:rejected`); callers should treat a missing update as failure and resync the room (tracked gap F-07).
 
 ## Domain identifiers
 
@@ -53,13 +54,13 @@ Backend is authoritative. All actions are validated server-side. Views are compu
 | `room:ready` | `{ roomId, ready }` | Set readiness |
 | `room:start` | `{ roomId }` | Host starts the game |
 | `game:state` | `{ gameId }` | Re-send caller's `game:view` |
-| `game:dealer_discard` | `{ gameId, cardInstanceId, expectedVersion? }` | Dealer opens the round |
+| `game:dealer_discard` | `{ gameId, cardInstanceId, expectedVersion? }` | Dealer opens the round (dealer only; otherwise `not_dealer`) |
 | `game:draw` | `{ gameId, source: 'pile' \| 'discard', expectedVersion? }` | Draw a card |
 | `game:lay_melds` | `{ gameId, melds: MeldInput[], expectedVersion? }` | Lay initial/additional melds |
 | `game:add_to_meld` | `{ gameId, meldId, cardInstanceId, expectedVersion? }` | Add card to a table meld |
 | `game:replace_joker` | `{ gameId, meldId, cardInstanceId, expectedVersion? }` | Swap a natural card for a meld joker |
 | `game:discard` | `{ gameId, cardInstanceId, expectedVersion? }` | Discard to end turn |
-| `game:next_round` | `{ gameId, expectedVersion? }` | Deal the next round |
+| `game:next_round` | `{ gameId, expectedVersion? }` | Deal the next round (any player in the game; engine guards `round_not_complete`) |
 
 `MeldInput`: `{ type: 'sequence' | 'group', cardInstanceIds: string[], jokerRepresentation?: { cardInstanceId, rank } }`.
 
@@ -80,7 +81,7 @@ Backend is authoritative. All actions are validated server-side. Views are compu
 {
   gameId, roomId, rulesetId, stateVersion, status, turnStatus,
   currentPlayerId, dealerPlayerId, playerOrder, roundNumber, totalRounds,
-  openingMinimum, discardThreshold, myPlayerId, hasOpened,
+  openingMinimum, discardThreshold, dealerDiscardDone, myPlayerId, hasOpened,
   myHand: CardInstance[],                     // owner only
   opponents: [{ playerId, displayName, handCount, connected, hasOpened, score }],
   drawPileCount,                              // count only, never order
@@ -88,9 +89,13 @@ Backend is authoritative. All actions are validated server-side. Views are compu
   discardPileCount,
   tableMelds: Meld[],
   scores: Record<playerId, number>,
+  winnerPlayerIds: string[],                  // populated at game_complete
   allowedActions: string[]
 }
 ```
+
+`allowedActions` values: `dealer_discard`, `draw_from_pile`, `draw_from_discard`,
+`layout_melds`, `add_to_meld`, `replace_joker`, `discard`.
 
 ## State synchronization
 
@@ -100,4 +105,10 @@ Backend is authoritative. All actions are validated server-side. Views are compu
 
 ## Error codes
 
-`invalid_session`, `not_in_game`, `not_your_turn`, `invalid_turn_state`, `must_draw_first`, `no_cards_to_draw`, `discard_empty`, `discard_threshold_not_met`, `card_not_in_hand`, `invalid_meld:*`, `opening_minimum_not_met`, `must_meld_discard_draw`, `cannot_discard_joker_with_natural`, `must_keep_card_to_discard`, `stale_state`, `missing_game_id`, `not_enough_players`, `too_many_players`, `room_full`, `room_already_started`, `players_not_ready`, `not_host`, `game_not_found`.
+Session / access: `invalid_session`, `not_in_game`, `game_not_found`, `not_host`, `missing_game_id`.
+Turn / state: `not_your_turn`, `invalid_turn_state`, `must_draw_first`, `stale_state`, `round_not_complete`, `dealer_already_discarded`, `not_dealer`.
+Draw: `no_cards_to_draw`, `discard_empty`, `discard_threshold_not_met`.
+Melds: `invalid_meld:*`, `opening_minimum_not_met`, `not_opened`, `meld_not_found`, `meld_has_no_joker`, `replacement_must_be_natural`, `invalid_replacement:*`, `must_keep_card_to_discard`, `duplicate_card_in_melds`, `no_melds`.
+Discard: `card_not_in_hand`, `must_meld_discard_draw`, `cannot_discard_joker_with_natural`.
+Room/setup: `not_enough_players`, `too_many_players`, `invalid_min_players`, `invalid_max_players`, `invalid_opening_minimum`, `invalid_total_rounds`, `room_full`, `room_already_started`, `room_closed`, `room_not_found`, `players_not_ready`, `cannot_leave_in_progress`, `not_in_room`, `invalid_session`.
+Generic: `action_failed`.

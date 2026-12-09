@@ -49,7 +49,8 @@ Each app has its own `.env.example`. Copy it to `.env` inside that app and fill 
 cd project/tunisian-rami-backend
 cp .env.example .env   # then set DATABASE_URL and other values
 npm install
-npm run prisma:generate
+# Optional until Prisma models exist — this currently fails because schema.prisma has no models:
+# npm run prisma:generate
 # npm run prisma:migrate:dev  # when DB is reachable and models exist
 npm run start:dev
 ```
@@ -76,4 +77,9 @@ Vite dev server: `http://localhost:4000`
 
 ## Current Status
 
-Phase 1 foundation initialized: two independent repos scaffolded, REST health endpoint, Socket.IO ping/pong, env validation, Prisma 6.3.1 configured, frontend/backend connectivity. See `docs/documented_implementation/`.
+Phases 1–5 are implemented: foundation, confirmed rules, authoritative game engine, guest sessions/rooms/presence, and the documented REST + Socket.IO contract with game actions. Phase 6 (playable 2D frontend) is implemented and building: entry → lobby → waiting room → game table → results.
+
+- Backend: build/lint pass; `62` tests pass; runs in-memory (PostgreSQL/Prisma persistence is deferred — the schema has no models yet, and the server degrades gracefully without a DB).
+- Frontend: `lint` + production build pass; live 2-client REST + Socket.IO flow verified.
+
+Start with `docs/INTEGRITY_AUDIT.md` for the current state, rules-conformance matrix, and open gaps. Per-phase history is in `docs/documented_implementation/`.

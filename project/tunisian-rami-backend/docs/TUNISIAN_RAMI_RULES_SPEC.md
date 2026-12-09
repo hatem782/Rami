@@ -1,6 +1,6 @@
 # Tunisian Rami — Authoritative Rules Specification (Confirmed Draft)
 
-**Status:** Partially confirmed by owner (2026-12-01 session). R-01..R-21 answered; any remaining ambiguity marked OPEN/CLARIFY.  
+**Status:** Confirmed by owner (2026-12-01 session). All R-01..R-21 answered and clarifications resolved; see `docs/INTEGRITY_AUDIT.md` for the implementation conformance matrix.  
 **Rule:** Unconfirmed details are not implementation assumptions.
 
 ## Confirmed Baseline
@@ -29,7 +29,7 @@
 | R-13 | Add to table combinations | CONFIRMED | After opening, player may add cards to any table meld (own or opponents) on their turn, provided resulting melds remain valid. |
 | R-14 | Rearrange table combinations | CONFIRMED | Table rearrangement/split/recombine not allowed for now. Hand rearrangement is allowed locally (UI only until submitted). |
 | R-15 | Draw pile empty | CONFIRMED | Keep top 6 discard cards on discard pile; take remaining discard cards, shuffle, place as new draw pile. |
-| R-16 | Round end / going out | CONFIRMED | First player who melds all cards on table and discards the final extra card to discard pile wins round and round ends. Other players' points are minus/penalty based on cards left in hand (see R-17). CLARIFY: 9hiwa requires a natural terss before closing — owner did not explicitly confirm/deny; confirm if required. |
+| R-16 | Round end / going out | CONFIRMED | First player who melds all cards on table and discards the final extra card to discard pile wins round and round ends. Other players' points are minus/penalty based on cards left in hand (see R-17). Natural terss is NOT required (resolved by R-20). |
 | R-17 | Scoring | CONFIRMED (with override) | Hand penalty values: Joker=10, A=10, J=10, Q=10, K=10, 10=10, 2–9 = face value. Never opened = 100. Zal3a: +50 to player whose discard allowed immediate close. B'tafdhil: YES — closer's leftover jokers handed to an opponent, +100 per joker to that opponent. 1 kabout = 50 pts; 4 kbabet = 200 pts. Scores accumulate each round. |
 | R-18 | Overall game end | CONFIRMED | Overall game ends after a fixed number of rounds configured before starting game (like man3a). Lowest total score wins. **All players tied for lowest are winners** (applies to 2 or more). |
 | R-19 | Turn direction | CONFIRMED | Clockwise (covered by R-05). |

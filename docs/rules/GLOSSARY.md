@@ -1,22 +1,31 @@
 # Tunisian Rami — Domain Glossary
 
-Use these terms consistently in backend code, docs, and API contracts.
+Use these terms consistently in backend code, docs, and API contracts. Terms marked (implemented) now have confirmed behavior in the engine.
 
 | Term | Definition | Notes |
 |---|---|---|
-| Player | A participant in a room/game, identified by server-issued identity/session. | Display name is not authentication. |
-| Room | Lobby container where players gather before/after a game; has code/link, host, capacity, lifecycle. | |
-| Match / Game | A complete game session that may contain one or more rounds (depending on confirmed rules). | Use one term consistently in code; prefer `Game` for runtime, `Match` only if rules require. |
-| Round | A deal-to-completion segment producing scores/results. | |
-| Turn | The active player's allowed action window. | Exact actions depend on confirmed rules. |
-| Deck | The full configured physical card set used for a game (2 standard decks + confirmed jokers). | |
-| Card Instance | A unique physical card with stable `cardInstanceId`, even if face is identical to another copy. | Two decks => duplicate faces, distinct instances. |
-| Hand | Cards currently held privately by a player. | Never exposed to opponents. |
-| Draw Pile | Face-down pile players draw from (if rules allow). | Server-only order. |
-| Discard Pile | Face-up discard area (exact semantics TBD by rules). | Public visibility per rules. |
-| Combination / Meld | Valid set of cards placed on table: sequence or group. | |
-| Sequence / Run | Rank-ordered combination; exact suit/Ace/joker rules TBD. | |
-| Group / Set | Same-rank combination; exact suit/size/joker rules TBD. | |
-| Joker | Special card that can substitute per confirmed rules. | Behavior TBD. |
-| Table Meld | A combination currently on the public table. | May be affected by add/rearrange rules if confirmed. |
-| Game View | Player-specific projection of authoritative state. | Includes own hand; excludes opponents' hidden cards and draw order. |
+| Player | A participant in a room/game, identified by a server-issued guest token + stable `playerId`. | Display name is not authentication. |
+| Guest session | Server-issued opaque 32-byte hex token bound to a `playerId`. | Sent as `x-guest-token` (HTTP) and `auth.token` (Socket.IO). |
+| Room | Lobby container with a 6-char code, host, capacity, and lifecycle. | `waiting/ready/starting/in_progress/finished/cancelled/expired`. |
+| Match / Game | A session that contains one or more rounds. | Keyed by `gameId` (UUID); runtime term is **Game**. |
+| Round | A deal-to-completion segment producing scores. | Fixed `totalRounds` configured pre-game. |
+| Turn | The active player's action window. | `must_draw → may_meld → discard`. |
+| Dealer | Player who starts the round; gets 15 cards and makes the mandatory opening discard. | First dealer random; next dealer is the next clockwise player. |
+| Deck | Configured physical card set. | 2 standard decks + 4 jokers = 108. Deck A=blue back, B=red back (visual only). |
+| Card instance | A unique physical card with stable `cardInstanceId`. | Deterministic id; duplicate faces across decks remain distinct. |
+| Hand | Cards held privately by a player. | Never exposed to opponents; only `handCount` is public. |
+| Draw pile | Face-down pile players draw from. | Server-only order; clients see count only. |
+| Discard pile | Face-up discard area. | Clients see top card + count only. |
+| Melding / Laying | Placing valid combinations on the table. | Requires a prior draw; opening rule applies once. |
+| Combination / Meld | A valid sequence or group on the table. | Public state. |
+| Sequence / Run (implemented) | Same-suit consecutive run, ≥3; A-2-3 and J-Q-K-A valid; wrap invalid; ≤1 joker filling a gap; ≥2 naturals. | Joker position is chosen when a sequence is staged. |
+| Group / Set (implemented) | Same rank, 3–4 cards, one per suit; ≤1 joker; ≥2 naturals. | No duplicate suits even with two decks. |
+| Joker (implemented) | Wild card substituting in a meld; counts as 10 for value; cannot be discarded while holding a natural; in-hand at round end = 10. | Replaceable by the exact natural card (sequence) or matching rank (group). |
+| Opening / Man3a (implemented) | First melds laid in one turn must total ≥ the configured minimum (51 default, 71 option). | Values: A/J/Q/K/10 = 10, 2–9 face, joker = 10. |
+| Discard pickup (implemented) | Taking the top discard instead of drawing from the pile, after opening and meeting the threshold. | Must meld the taken card same turn; top card only. |
+| Rising threshold (implemented) | The highest opening total placed so far becomes the discard-pickup minimum for everyone. | Updated when a player first opens. |
+| Zal3a (implemented) | +50 penalty to the player whose discard let the winner close. | Attributed via `discardPickupSourcePlayerId`. |
+| B'tafdhil (implemented) | +100 penalty per leftover closer joker handed to an opponent. | Default target: next clockwise player. |
+| Kabout / Kbabet (implemented) | Score grouping unit: 1 kabout = 50, 4 kbabet = 200. | Display/accounting only; no separate bonus. |
+| Table meld (implemented) | A combination currently on the public table. | Cards may be added (own/opponent) after opening; no rearrange/split. |
+| Game view | Player-specific projection of authoritative state. | Own hand only; excludes opponent hands and draw order. |

@@ -86,6 +86,10 @@ export class RoomsController {
     @Param('roomId') roomId: string,
   ) {
     const playerId = this.requirePlayerId(token);
-    return this.roomsService.startGame(roomId, playerId);
+    const result = this.roomsService.startGame(roomId, playerId);
+    return {
+      room: this.roomsService.toView(result.room),
+      view: result.view,
+    };
   }
 }
