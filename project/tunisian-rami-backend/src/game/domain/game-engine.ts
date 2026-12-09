@@ -200,7 +200,10 @@ export class GameEngine {
     this.touch();
   }
 
-  dealerDiscard(cardInstanceId: string): void {
+  dealerDiscard(playerId: string, cardInstanceId: string): void {
+    if (playerId !== this.state.dealerPlayerId) {
+      throw new GameRuleError('not_dealer');
+    }
     if (this.state.dealerDiscardDone) {
       throw new GameRuleError('dealer_already_discarded');
     }
@@ -209,7 +212,11 @@ export class GameEngine {
       (c) => c.cardInstanceId === cardInstanceId,
     );
     if (index === -1) throw new GameRuleError('card_not_in_hand');
-    const [card] = dealer.hand.splice(index, 1);
+    const card = dealer.hand[index];
+    if (card.joker && dealer.hand.some((c) => !c.joker)) {
+      throw new GameRuleError('cannot_discard_joker_with_natural');
+    }
+    dealer.hand.splice(index, 1);
     this.state.discardPile.push(card);
     this.state.lastDiscarderPlayerId = dealer.playerId;
     this.state.dealerDiscardDone = true;

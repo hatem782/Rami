@@ -16,10 +16,9 @@ function startedGame() {
   const gameId = started.gameId as string;
   const engine = gameService.requireEngine(gameId);
   const dealerId = engine.getState().dealerPlayerId;
-  engine.dealerDiscard(
-    engine.getState().players.find((p) => p.playerId === dealerId).hand[0]
-      .cardInstanceId,
-  );
+  const dealer = engine.getState().players.find((p) => p.playerId === dealerId);
+  const discardCard = dealer.hand.find((c) => !c.joker) ?? dealer.hand[0];
+  engine.dealerDiscard(dealerId, discardCard.cardInstanceId);
   return { playersService, gameService, roomsService, gameId, engine };
 }
 

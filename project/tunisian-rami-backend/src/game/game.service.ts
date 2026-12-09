@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { CreateGameOptions, GameEngine, MeldInput } from './domain/game-engine';
+import {
+  CreateGameOptions,
+  GameEngine,
+  GameRuleError,
+  MeldInput,
+} from './domain/game-engine';
 import { PlayerGameView } from './domain/types';
 
 @Injectable()
@@ -18,7 +23,7 @@ export class GameService {
 
   requireEngine(gameId: string): GameEngine {
     const engine = this.engines.get(gameId);
-    if (!engine) throw new Error('game_not_found');
+    if (!engine) throw new GameRuleError('game_not_found');
     return engine;
   }
 

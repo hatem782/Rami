@@ -170,10 +170,10 @@ export class RealtimeGateway
     @ConnectedSocket() client: AuthedSocket,
     @MessageBody() payload: ActionPayload,
   ) {
-    return this.runAction(client, 'game:dealer_discard', payload, () =>
+    return this.runAction(client, 'game:dealer_discard', payload, (playerId) =>
       this.gameService
         .requireEngine(payload.gameId)
-        .dealerDiscard(String(payload.cardInstanceId)),
+        .dealerDiscard(playerId, String(payload.cardInstanceId)),
     );
   }
 

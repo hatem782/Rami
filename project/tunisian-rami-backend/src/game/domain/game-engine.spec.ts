@@ -38,7 +38,8 @@ function makeGame(playerCount = 2, totalRounds = 1): GameEngine {
 function afterDealerDiscard(engine: GameEngine): string {
   const state = engine.getState();
   const dealer = state.players.find((p) => p.playerId === state.dealerPlayerId);
-  engine.dealerDiscard(dealer.hand[0].cardInstanceId);
+  const card = dealer.hand.find((c) => !c.joker) ?? dealer.hand[0];
+  engine.dealerDiscard(dealer.playerId, card.cardInstanceId);
   return state.currentPlayerId;
 }
 
@@ -74,6 +75,47 @@ describe('GameEngine setup', () => {
     expect(state.currentPlayerId).toBe(next);
     expect(state.currentPlayerId).not.toBe(state.dealerPlayerId);
     expect(state.turnStatus).toBe('must_draw');
+  });
+
+  it('rejects dealer discard from a player who is not the dealer', () => {
+    const engine = makeGame(2);
+    const state = engine.getState();
+    const dealer = state.players.find(
+      (p) => p.playerId === state.dealerPlayerId,
+    )!;
+    const other = state.players.find(
+      (p) => p.playerId !== state.dealerPlayerId,
+    )!;
+    const card = dealer.hand.find((c) => !c.joker)!;
+    try {
+      engine.dealerDiscard(other.playerId, card.cardInstanceId);
+      fail('expected rejection');
+    } catch (err) {
+      expect(err).toBeInstanceOf(GameRuleError);
+      expect((err as GameRuleError).code).toBe('not_dealer');
+    }
+  });
+
+  it('forbids the dealer from discarding a joker while holding naturals', () => {
+    const engine = makeGame(2);
+    const state = engine.getState();
+    const dealer = state.players.find(
+      (p) => p.playerId === state.dealerPlayerId,
+    )!;
+    dealer.hand = [
+      joker('A-joker-1'),
+      card('hearts', '5'),
+      card('diamonds', '6'),
+    ];
+    try {
+      engine.dealerDiscard(dealer.playerId, 'A-joker-1');
+      fail('expected rejection');
+    } catch (err) {
+      expect(err).toBeInstanceOf(GameRuleError);
+      expect((err as GameRuleError).code).toBe(
+        'cannot_discard_joker_with_natural',
+      );
+    }
   });
 });
 
