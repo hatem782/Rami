@@ -26,18 +26,19 @@ Each app has its own `.env.example`. Copy it to `.env` inside that app and fill 
 
 | Variable | Required | Description | Example |
 |---|---:|---|---|
-| `PORT` | No | API port | `4001` |
+| `PORT` | No | API port | `6543` |
 | `NODE_ENV` | No | Node environment | `development` |
 | `DATABASE_URL` | Yes | PostgreSQL connection string (owner-supplied) | `postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public` |
-| `WEB_ORIGIN` | Yes | Allowed frontend origin for CORS/Socket.IO | `http://localhost:4000` |
+| `WEB_ORIGIN` | Yes | Frontend origin used for CORS/Socket.IO (exact scheme+host+port) | `http://localhost:5432` |
+| `CORS_ORIGINS` | No | Comma-separated allowlist overriding `WEB_ORIGIN` (local + prod) | `http://localhost:5432,https://rami.hatem-bc-projects.space:5432` |
 | `SESSION_SECRET` | When auth added | Session/auth secret | `change-me-in-local-env` |
 
 ### Frontend (`project/tunisian-rami-frontend/.env`)
 
 | Variable | Required | Description | Example |
 |---|---:|---|---|
-| `VITE_API_BASE_URL` | Yes | Backend REST base URL | `http://localhost:4001/api` |
-| `VITE_SOCKET_URL` | Yes | Backend Socket.IO URL | `http://localhost:4001` |
+| `VITE_API_BASE_URL` | Yes | Backend REST base URL | `http://localhost:6543/api` |
+| `VITE_SOCKET_URL` | Yes | Backend Socket.IO URL | `http://localhost:6543` |
 
 > Do **not** commit `.env` files or real credentials. `.env.example` files are safe templates.
 
@@ -55,7 +56,7 @@ npm install
 npm run start:dev
 ```
 
-Health check: `GET http://localhost:4001/api/health`
+Health check: `GET http://localhost:6543/api/health`
 
 ### 2) Frontend
 
@@ -66,7 +67,7 @@ npm install
 npm run dev
 ```
 
-Vite dev server: `http://localhost:4000`
+Vite dev server: `http://localhost:5432`
 
 ## Development Notes
 

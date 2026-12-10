@@ -26,12 +26,7 @@ interface ActionPayload {
   [key: string]: unknown;
 }
 
-@WebSocketGateway({
-  cors: {
-    origin: process.env.WEB_ORIGIN ?? 'http://localhost:4000',
-    credentials: true,
-  },
-})
+@WebSocketGateway()
 export class RealtimeGateway
   implements OnGatewayConnection, OnGatewayDisconnect
 {

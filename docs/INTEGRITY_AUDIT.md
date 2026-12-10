@@ -75,6 +75,7 @@ Legend: ✅ conforms as implemented · ⚠ conforms with an open interpretation/
 | F-FIX-2 | Medium (rule) | Dealer could discard a joker while holding naturals (R-11). | `dealerDiscard` rejects `cannot_discard_joker_with_natural`. Regression test added. |
 | F-FIX-3 | Low (contract) | `GameService.requireEngine` threw a plain `Error`, surfacing as generic `action_failed` instead of `game_not_found`. | Now throws `GameRuleError('game_not_found')`. |
 | F-FIX-4 | Low (contract) | `POST /api/rooms/:roomId/start` returned the internal `Room` (with `createdAt`/`updatedAt`, no `invitationPath`), contradicting the documented `RoomView`. | Controller now returns `{ room: toView(room), view }`. |
+| F-FIX-5 | Low (config) | Socket.IO CORS was fixed from `process.env.WEB_ORIGIN` at decorator/import time (before `.env` load) and supported only one origin. | Added `ConfiguredSocketIoAdapter` using `ConfigService`, and a `CORS_ORIGINS` comma-separated allowlist shared with HTTP CORS (`resolveCorsOrigins`). Production/local origins can coexist. |
 
 Post-fix verification: backend build + lint PASS, **62 tests PASS**, live socket smoke confirms both rejection and success paths.
 
@@ -93,7 +94,7 @@ Post-fix verification: backend build + lint PASS, **62 tests PASS**, live socket
 | F-11 | Low (data) | `PlayerGameView` does not expose `lastRoundResult` / per-category penalties; results UI shows only cumulative scores + `winnerPlayerIds`. | Add a public-safe round summary if the results screen needs zal3a/b'tafdhil detail. |
 | F-12 | Low (test) | No unit tests for `nextRound` dealer rotation, `addToMeld`, `replaceMeldJoker`, R-15 reshuffle, cross-player rising threshold, R-18 tie winners, sequence-joker replacement. | Add focused engine specs. |
 | F-13 | Low (frontend) | No frontend test runner/script; only lint + build. | Add Vitest/RTL when UI logic stabilizes. |
-| F-14 | Low (config) | `RealtimeGateway` decorator reads `process.env.WEB_ORIGIN` at import time, which may predate `.env` loading; it can fall back to `http://localhost:4000`. | Use an adapter/config provider for socket CORS. |
+| F-14 | Low (config) | ~~`RealtimeGateway` decorator reads `process.env.WEB_ORIGIN` at import time~~ **Fixed as F-FIX-5**: socket CORS now comes from `ConfigService` and supports `CORS_ORIGINS`. | — |
 | F-15 | Low (housekeeping) | Unused leftovers: `frontend/src/types/health.ts`, `httpClient.apiGet`, template assets (`react.svg`, `vite.svg`, `hero.png`); `index.html` title is still `tunisian-rami-frontend`. | Remove/replace before release. |
 | F-16 | Info | Prisma schema has **no models**, so `prisma generate` fails; persistence is deferred and all stores are in-memory (reset on restart). | Add models + migration and implement persistence in a later phase. |
 
@@ -110,11 +111,11 @@ Post-fix verification: backend build + lint PASS, **62 tests PASS**, live socket
 
 ## 7. Config, env, and assets
 
-- Ports consistent everywhere: frontend **4000**, backend **4001** (`vite.config.ts`, `.env.example` ×2, `validateEnv` default, README).
+- Ports: local dev frontend **5432**, backend **6543** (`vite.config.ts`, `.env`, `.env.example`); the code defaults (`PORT` 4001, Vite/HTTP client fallbacks) remain 4001/4000 only as fallbacks. Production hosts planned: `rami.hatem-bc-projects.space` (frontend:5432) and `rami-api.hatem-bc-projects.space` (backend:6543).
 - `validateEnv` requires `DATABASE_URL` + `WEB_ORIGIN`; `.env` files are gitignored, only `.env.example` tracked (verified via `git ls-files`).
 - `PrismaService` is lazy/non-fatal: if the client is ungenerated or the DB is unreachable it logs a warning and the app continues on in-memory stores.
 - Card assets: `public/cards/` holds exactly **56** files — 52 faces + 2 jokers + 2 backs. `utils/cards.ts` maps `ace/jack/queen/king`, numeric ranks, `jokers/{black,red}` (deck A/B), `backs/{blue,red}`; all referenced paths exist.
-- Backend CORS (HTTP) uses `ConfigService` `WEB_ORIGIN`; socket CORS reads `process.env` at import (see F-14).
+- CORS (HTTP + Socket.IO) uses `CORS_ORIGINS` (comma-separated) or `WEB_ORIGIN` via `resolveCorsOrigins`; the socket adapter reads config at bootstrap (F-FIX-5). Origins must match browser scheme+host+port exactly.
 
 ---
 

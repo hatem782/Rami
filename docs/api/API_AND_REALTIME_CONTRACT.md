@@ -11,6 +11,14 @@ Backend is authoritative. All actions are validated server-side. Views are compu
 - Game-action errors emit `action:rejected { action, code, message }` and return an ack `{ ok: false, code, message }` on success `{ ok: true }`.
 - Room/lobby events (`room:*`) currently reject by throwing (no `action:rejected`); callers should treat a missing update as failure and resync the room (tracked gap F-07).
 
+### Origins (CORS)
+
+CORS is enforced on both HTTP and Socket.IO. The allowed origin(s) come from `CORS_ORIGINS` (comma-separated) or `WEB_ORIGIN`, and matching is exact (scheme + host + port), with credentials enabled.
+
+- Browser frontend origin must be listed: e.g. `http://localhost:5432`, `https://rami.hatem-bc-projects.space:5432`, or `https://rami.hatem-bc-projects.space` behind a 443 proxy.
+- The frontend must target the API at the same scheme/host the backend is served on: `VITE_API_BASE_URL`/`VITE_SOCKET_URL` (e.g. `https://rami-api.hatem-bc-projects.space:6543`).
+- Socket.IO uses the same allowlist via a config-reading adapter (values from `.env` are honored at bootstrap, not import time).
+
 ## Domain identifiers
 
 - `playerId` — stable guest id

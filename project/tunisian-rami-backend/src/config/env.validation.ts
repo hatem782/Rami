@@ -3,6 +3,7 @@ export interface EnvConfig {
   NODE_ENV: string;
   DATABASE_URL: string;
   WEB_ORIGIN: string;
+  CORS_ORIGINS?: string;
   SESSION_SECRET?: string;
 }
 
@@ -29,6 +30,7 @@ export function validateEnv(config: Record<string, unknown>): EnvConfig {
     NODE_ENV: String(config.NODE_ENV ?? 'development'),
     DATABASE_URL: String(config.DATABASE_URL),
     WEB_ORIGIN: String(config.WEB_ORIGIN),
+    CORS_ORIGINS: config.CORS_ORIGINS ? String(config.CORS_ORIGINS) : undefined,
     SESSION_SECRET: config.SESSION_SECRET
       ? String(config.SESSION_SECRET)
       : undefined,
