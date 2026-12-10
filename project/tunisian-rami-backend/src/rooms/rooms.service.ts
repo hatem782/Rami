@@ -213,7 +213,7 @@ export class RoomsService {
       config: { ...room.config },
       players: room.players.map((p) => ({ ...p })),
       gameId: room.gameId,
-      invitationPath: `/join/${room.roomId}`,
+      invitationPath: `/?join=${room.roomId}`,
     };
   }
 

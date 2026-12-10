@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 interface Props {
   storedName?: string;
+  inviteCode?: string | null;
   busy?: boolean;
   error?: string | null;
   onEnter: (name: string) => void;
@@ -11,6 +12,7 @@ interface Props {
 
 export function EntryPage({
   storedName,
+  inviteCode,
   busy,
   error,
   onEnter,
@@ -29,6 +31,13 @@ export function EntryPage({
         <p className="mt-2 text-sm text-cream/70">
           Enter a display name to play. No account needed.
         </p>
+
+        {inviteCode && (
+          <p className="mt-4 rounded-lg border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
+            You're invited to room <span className="font-mono font-bold">{inviteCode}</span>.
+            Enter a name and you'll join it automatically.
+          </p>
+        )}
 
         {storedName && (
           <div className="mt-6 rounded-xl border border-cream/15 bg-black/20 p-4">

@@ -53,6 +53,7 @@ Staged melds are held client-side (with sequence joker rank picker) and only sub
 - `src/services/api.ts` (REST with `x-guest-token`), `socket.ts` (token auth), reused `httpClient.ts` (`API_BASE_URL`, `ApiError`).
 - `src/types/game.ts` — client mirror of the contract (`dealerDiscardDone`, `winnerPlayerIds` included).
 - `src/utils/cards.ts` — asset mapping and `RANK_OPTIONS`.
+- `src/utils/invite.ts` — parse `?join=` / `/join/:code` and clean the URL after consuming.
 - `tailwind.config.js`, `src/index.css` — café theme.
 - `public/cards/**` — card art.
 
@@ -64,7 +65,6 @@ Staged melds are held client-side (with sequence joker rank picker) and only sub
 
 ## Known gaps (tracked in `docs/INTEGRITY_AUDIT.md`)
 
-- Invitation links are generated but the SPA does not parse `?join=`/`/join/:code` yet (F-08).
 - Opponent "online" in-game is stale because engine presence isn't synced with room presence (F-06).
 - Room socket failures are not surfaced to the UI (F-07).
 - R-21 return-discard-and-draw fallback is not yet offered (F-05).

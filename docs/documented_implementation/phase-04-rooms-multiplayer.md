@@ -17,7 +17,7 @@ Guest identity model: **server-issued opaque guest token**. The backend creates 
 | 4.5 Leaving | `rooms.service.ts` | Host reassignment; cancel when empty; block leave mid-game. |
 | 4.6 Readiness | `rooms.service.ts` | Per-player ready; room `waiting` -> `ready`. |
 | 4.7 Lifecycle | `rooms.types.ts` | waiting/ready/starting/in_progress/finished/cancelled/expired. |
-| 4.8 Invitation links | `rooms.service.ts` (`invitationPath`) | `/join/:roomId`; no private data in URL. |
+| 4.8 Invitation links | `rooms.service.ts` (`invitationPath`) | `/?join=:roomId` (frontend also accepts `/join/:roomId`); no private data in URL. |
 | 4.9 Socket membership | `src/realtime/realtime.gateway.ts` | `room:join`/`room:leave`; server-validated before joining Socket.IO room. |
 | 4.10 Presence | `realtime.gateway.ts`, `rooms.service.ts` | Connect/disconnect updates and broadcasts `room:updated`. |
 | 4.11 Reconnection | `realtime.gateway.ts` | Token-based re-association on connect; `session:ready`; presence resume. |

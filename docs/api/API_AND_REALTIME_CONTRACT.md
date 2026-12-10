@@ -51,7 +51,7 @@ CORS is enforced on both HTTP and Socket.IO. The allowed origin(s) come from `CO
 |---|---|---|
 | GET | `/api/games/:gameId` | `PlayerGameView` for the caller |
 
-`RoomView`: `{ roomId, hostPlayerId, status, config, players[], gameId, invitationPath }`.
+`RoomView`: `{ roomId, hostPlayerId, status, config, players[], gameId, invitationPath }`. `invitationPath` is `/?join=<roomId>`; the SPA also accepts `/join/<roomId>` and auto-joins after session/name entry.
 
 ## Socket.IO client -> server events
 

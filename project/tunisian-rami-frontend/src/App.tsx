@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './services/api';
 import {
   connectSocket,
@@ -17,6 +17,7 @@ import { EntryPage } from './pages/EntryPage';
 import { LobbyPage } from './pages/LobbyPage';
 import { RoomPage } from './pages/RoomPage';
 import { GamePage } from './pages/GamePage';
+import { clearInviteCode, readInviteCode } from './utils/invite';
 
 const STORAGE_KEY = 'rami.session.v1';
 
@@ -47,6 +48,11 @@ export default function App() {
   const [connected, setConnected] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [inviteCode, setInviteCode] = useState<string | null>(() =>
+    readInviteCode(),
+  );
+  const autoJoinRef = useRef<string | null>(null);
+  const autoResumeRef = useRef(false);
 
   useEffect(() => {
     if (!session) return;
@@ -176,15 +182,19 @@ export default function App() {
   );
 
   const handleJoinRoom = useCallback(
-    async (code: string) => {
+    async (rawCode: string) => {
       if (!session) return;
+      const code = rawCode.trim().toUpperCase();
       setBusy(true);
       setError(null);
       try {
         const joined = await api.joinRoom(session.token, code);
         setRoom(joined);
         emit('room:join', { roomId: joined.roomId });
+        clearInviteCode();
+        setInviteCode(null);
       } catch (err) {
+        clearInviteCode();
         setError(err instanceof Error ? err.message : 'Could not join room');
       } finally {
         setBusy(false);
@@ -192,6 +202,23 @@ export default function App() {
     },
     [session, emit],
   );
+
+  // Returning player opening an invite link: resume their stored session first.
+  useEffect(() => {
+    if (!inviteCode || session || !stored || busy || autoResumeRef.current) {
+      return;
+    }
+    autoResumeRef.current = true;
+    void handleResume();
+  }, [inviteCode, session, stored, busy, handleResume]);
+
+  // Once we have a session, join the invited room exactly once.
+  useEffect(() => {
+    if (!session || !inviteCode || room) return;
+    if (autoJoinRef.current === inviteCode) return;
+    autoJoinRef.current = inviteCode;
+    void handleJoinRoom(inviteCode);
+  }, [session, inviteCode, room, handleJoinRoom]);
 
   const handleReady = useCallback(
     async (ready: boolean) => {
@@ -242,6 +269,7 @@ export default function App() {
     return (
       <EntryPage
         storedName={stored?.displayName}
+        inviteCode={inviteCode}
         busy={busy}
         error={error}
         onEnter={handleEnter}
@@ -310,6 +338,7 @@ export default function App() {
       connected={connected}
       busy={busy}
       error={error}
+      initialCode={inviteCode}
       onCreate={handleCreateRoom}
       onJoin={handleJoinRoom}
       onLogout={handleLogout}

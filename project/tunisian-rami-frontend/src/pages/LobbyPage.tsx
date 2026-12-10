@@ -6,6 +6,7 @@ interface Props {
   connected: boolean;
   busy?: boolean;
   error?: string | null;
+  initialCode?: string | null;
   onCreate: (config: Partial<RoomConfig>) => void;
   onJoin: (code: string) => void;
   onLogout: () => void;
@@ -16,13 +17,14 @@ export function LobbyPage({
   connected,
   busy,
   error,
+  initialCode,
   onCreate,
   onJoin,
   onLogout,
 }: Props) {
   const [totalRounds, setTotalRounds] = useState(3);
   const [openingMinimum, setOpeningMinimum] = useState<51 | 71>(51);
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(initialCode ?? '');
 
   return (
     <main className="min-h-screen bg-felt-dark px-4 py-8">
@@ -62,6 +64,13 @@ export function LobbyPage({
         {error && (
           <p className="rounded-lg bg-red-500/15 px-4 py-2 text-sm text-red-200">
             {error}
+          </p>
+        )}
+
+        {initialCode && (
+          <p className="rounded-lg border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-sm text-amber-200">
+            Invitation to room <span className="font-mono font-bold">{initialCode}</span>.
+            Loading it now — press Join to retry if needed.
           </p>
         )}
 

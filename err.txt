@@ -1,3 +1,2 @@
-GET https://rami.hatem-bc-projects.space/node_modules/.vite/deps/react.js?v=8d73d799 net::ERR_ABORTED 403 (Forbidden)
-main.tsx:2  GET https://rami.hatem-bc-projects.space/node_modules/.vite/deps/react-dom_client.js?v=8d73d799 net::ERR_ABORTED 403 (Forbidden)
-main.tsx:6  GET https://rami.hatem-bc-projects.space/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=8d73d799 net::ERR_ABORTED 403 (Forbidden)
+Access to fetch at 'https://rami-api.hatem-bc-projects.space/api/players/guest' from origin 'https://rami.hatem-bc-projects.space' has been blocked by CORS policy: Response to preflight request doesn't pass access control check: No 'Access-Control-Allow-Origin' header is present on the requested resource.
+api.ts:21  POST https://rami-api.hatem-bc-projects.space/api/players/guest net::ERR_FAILED

@@ -101,7 +101,7 @@ Room {
   gameId: string | null
   createdAt, updatedAt
 }
-// RoomView adds invitationPath: '/join/<roomId>'
+// RoomView adds invitationPath: '/?join=<roomId>'
 ```
 
 ## Privacy rules (hard requirements — all hold)
