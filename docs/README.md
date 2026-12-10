@@ -13,6 +13,38 @@ Start here when you need the current state of the project.
 | [`tunisian_rami.md`](./tunisian_rami.md) | Original project brief/notes. |
 | [`documented_implementation/`](./documented_implementation/) | Per-phase implementation logs (01 → 06). |
 
+## Run locally (background with `screen`)
+
+Prereqs: Node 20+, npm, and GNU `screen` (Linux/macOS/WSL). On plain Windows Git Bash without `screen`, replace `screen -dmS <name> <cmd>` with `nohup <cmd> > /tmp/<name>.log 2>&1 &`.
+
+### Backend (installs once, then runs on :4001)
+
+```bash
+cd "E:/MY SIDE PROJECT/Ramy/project/tunisian-rami-backend"
+npm install
+DATABASE_URL="postgresql://u:p@127.0.0.1:5999/x?connect_timeout=1&pool_timeout=1" WEB_ORIGIN="http://localhost:4000" PORT=4001 screen -dmS rami-backend npm run start:dev
+```
+
+### Frontend (installs once, then runs on :4000)
+
+```bash
+cd "E:/MY SIDE PROJECT/Ramy/project/tunisian-rami-frontend"
+npm install
+screen -dmS rami-frontend npm run dev
+```
+
+Manage sessions:
+
+```bash
+screen -ls              # list
+screen -r rami-backend  # attach (Ctrl-A, D to detach)
+screen -r rami-frontend
+screen -S rami-backend -X quit   # stop
+screen -S rami-frontend -X quit
+```
+
+Open http://localhost:4000. The dummy `DATABASE_URL` only satisfies env validation while persistence is deferred (stores are in-memory; restarting the backend wipes rooms/games). Frontend defaults already target `http://localhost:4001` for REST and sockets.
+
 ## Implementation logs
 
 - [`phase-01-initialization.md`](./documented_implementation/phase-01-initialization.md)
