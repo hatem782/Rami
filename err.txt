@@ -1,0 +1,3 @@
+GET https://rami.hatem-bc-projects.space/node_modules/.vite/deps/react.js?v=8d73d799 net::ERR_ABORTED 403 (Forbidden)
+main.tsx:2  GET https://rami.hatem-bc-projects.space/node_modules/.vite/deps/react-dom_client.js?v=8d73d799 net::ERR_ABORTED 403 (Forbidden)
+main.tsx:6  GET https://rami.hatem-bc-projects.space/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=8d73d799 net::ERR_ABORTED 403 (Forbidden)

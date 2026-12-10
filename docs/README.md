@@ -10,6 +10,7 @@ Start here when you need the current state of the project.
 | [`rules/GLOSSARY.md`](./rules/GLOSSARY.md) | Domain terminology (implemented behavior noted). |
 | [`api/API_AND_REALTIME_CONTRACT.md`](./api/API_AND_REALTIME_CONTRACT.md) | REST endpoints, Socket.IO events, `PlayerGameView`, error codes, sync model. |
 | [`deploy/nginx-rami.conf`](./deploy/nginx-rami.conf) | Nginx fix for the `/node_modules/.vite` 403 (hidden-path deny) + production static option. |
+| [`deploy/frontend-server.md`](./deploy/frontend-server.md) | Launch the frontend on the Ubuntu server: production build via nginx (recommended) or Vite dev under screen/systemd. |
 | [`tasks.md`](./tasks.md) | Full phase-by-phase development plan (Phase 0–10). |
 | [`tunisian_rami.md`](./tunisian_rami.md) | Original project brief/notes. |
 | [`documented_implementation/`](./documented_implementation/) | Per-phase implementation logs (01 → 06). |
