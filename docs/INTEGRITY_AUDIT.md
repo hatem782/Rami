@@ -111,7 +111,7 @@ Post-fix verification: backend build + lint PASS, **62 tests PASS**, live socket
 
 ## 7. Config, env, and assets
 
-- Ports: local dev frontend **5432**, backend **6543** (`vite.config.ts`, `.env`, `.env.example`); the code defaults (`PORT` 4001, Vite/HTTP client fallbacks) remain 4001/4000 only as fallbacks. Production hosts planned: `rami.hatem-bc-projects.space` (frontend:5432) and `rami-api.hatem-bc-projects.space` (backend:6543).
+- Ports: local dev frontend **5433**, backend **6543** (`vite.config.ts`, `.env`, `.env.example`); the code defaults (`PORT` 4001, Vite/HTTP client fallbacks) remain 4001/4000 only as fallbacks. Production hosts planned: `rami.hatem-bc-projects.space` (frontend:5433) and `rami-api.hatem-bc-projects.space` (backend:6543).
 - `validateEnv` requires `DATABASE_URL` + `WEB_ORIGIN`; `.env` files are gitignored, only `.env.example` tracked (verified via `git ls-files`).
 - `PrismaService` is lazy/non-fatal: if the client is ungenerated or the DB is unreachable it logs a warning and the app continues on in-memory stores.
 - Card assets: `public/cards/` holds exactly **56** files — 52 faces + 2 jokers + 2 backs. `utils/cards.ts` maps `ace/jack/queen/king`, numeric ranks, `jokers/{black,red}` (deck A/B), `backs/{blue,red}`; all referenced paths exist.

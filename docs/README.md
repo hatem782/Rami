@@ -22,10 +22,10 @@ Prereqs: Node 20+, npm, and GNU `screen` (Linux/macOS/WSL). On plain Windows Git
 ```bash
 cd "E:/MY SIDE PROJECT/Ramy/project/tunisian-rami-backend"
 npm install
-DATABASE_URL="postgresql://u:p@127.0.0.1:5999/x?connect_timeout=1&pool_timeout=1" WEB_ORIGIN="http://localhost:5432" PORT=6543 screen -dmS rami-backend npm run start:dev
+DATABASE_URL="postgresql://u:p@127.0.0.1:5999/x?connect_timeout=1&pool_timeout=1" WEB_ORIGIN="http://localhost:5433" PORT=6543 screen -dmS rami-backend npm run start:dev
 ```
 
-### Frontend (installs once, then runs on :5432)
+### Frontend (installs once, then runs on :5433)
 
 ```bash
 cd "E:/MY SIDE PROJECT/Ramy/project/tunisian-rami-frontend"
@@ -43,7 +43,7 @@ screen -S rami-backend -X quit   # stop
 screen -S rami-frontend -X quit
 ```
 
-Open http://localhost:5432. The dummy `DATABASE_URL` only satisfies env validation while persistence is deferred (stores are in-memory; restarting the backend wipes rooms/games). Local env files already point the frontend at `http://localhost:6543` for REST and sockets.
+Open http://localhost:5433. The dummy `DATABASE_URL` only satisfies env validation while persistence is deferred (stores are in-memory; restarting the backend wipes rooms/games). Local env files already point the frontend at `http://localhost:6543` for REST and sockets.
 
 ## CORS & deployment origins
 
@@ -51,15 +51,15 @@ CORS is enabled for **both** HTTP (`app.enableCors`) and Socket.IO (custom `Conf
 
 - CORS origin matching is exact and includes scheme + host + **port**. `WEB_ORIGIN` must equal the browser's frontend origin.
 - `CORS_ORIGINS` (optional) is a comma-separated allowlist that overrides `WEB_ORIGIN`; use it for local + production at once.
-- Planned production hosts: frontend `rami.hatem-bc-projects.space`, backend `rami-api.hatem-bc-projects.space`; ports 5432 / 6543.
+- Planned production hosts: frontend `rami.hatem-bc-projects.space`, backend `rami-api.hatem-bc-projects.space`; ports 5433 / 6543.
 
 If directly exposed on those ports:
 
 ```dotenv
 # backend
 PORT=6543
-WEB_ORIGIN=https://rami.hatem-bc-projects.space:5432
-CORS_ORIGINS=https://rami.hatem-bc-projects.space:5432
+WEB_ORIGIN=https://rami.hatem-bc-projects.space:5433
+CORS_ORIGINS=https://rami.hatem-bc-projects.space:5433
 
 # frontend build (.env.production)
 VITE_API_BASE_URL=https://rami-api.hatem-bc-projects.space:6543/api

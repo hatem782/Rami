@@ -29,8 +29,8 @@ Each app has its own `.env.example`. Copy it to `.env` inside that app and fill 
 | `PORT` | No | API port | `6543` |
 | `NODE_ENV` | No | Node environment | `development` |
 | `DATABASE_URL` | Yes | PostgreSQL connection string (owner-supplied) | `postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public` |
-| `WEB_ORIGIN` | Yes | Frontend origin used for CORS/Socket.IO (exact scheme+host+port) | `http://localhost:5432` |
-| `CORS_ORIGINS` | No | Comma-separated allowlist overriding `WEB_ORIGIN` (local + prod) | `http://localhost:5432,https://rami.hatem-bc-projects.space:5432` |
+| `WEB_ORIGIN` | Yes | Frontend origin used for CORS/Socket.IO (exact scheme+host+port) | `http://localhost:5433` |
+| `CORS_ORIGINS` | No | Comma-separated allowlist overriding `WEB_ORIGIN` (local + prod) | `http://localhost:5433,https://rami.hatem-bc-projects.space:5433` |
 | `SESSION_SECRET` | When auth added | Session/auth secret | `change-me-in-local-env` |
 
 ### Frontend (`project/tunisian-rami-frontend/.env`)
@@ -67,7 +67,7 @@ npm install
 npm run dev
 ```
 
-Vite dev server: `http://localhost:5432`
+Vite dev server: `http://localhost:5433`
 
 ## Development Notes
 
