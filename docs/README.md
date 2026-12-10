@@ -9,6 +9,7 @@ Start here when you need the current state of the project.
 | [`rules/GAME_STATE_MODEL.md`](./rules/GAME_STATE_MODEL.md) | As-implemented state/view shapes and privacy boundaries. |
 | [`rules/GLOSSARY.md`](./rules/GLOSSARY.md) | Domain terminology (implemented behavior noted). |
 | [`api/API_AND_REALTIME_CONTRACT.md`](./api/API_AND_REALTIME_CONTRACT.md) | REST endpoints, Socket.IO events, `PlayerGameView`, error codes, sync model. |
+| [`deploy/nginx-rami.conf`](./deploy/nginx-rami.conf) | Nginx fix for the `/node_modules/.vite` 403 (hidden-path deny) + production static option. |
 | [`tasks.md`](./tasks.md) | Full phase-by-phase development plan (Phase 0–10). |
 | [`tunisian_rami.md`](./tunisian_rami.md) | Original project brief/notes. |
 | [`documented_implementation/`](./documented_implementation/) | Per-phase implementation logs (01 → 06). |
@@ -52,6 +53,7 @@ CORS is enabled for **both** HTTP (`app.enableCors`) and Socket.IO (custom `Conf
 - CORS origin matching is exact and includes scheme + host + **port**. `WEB_ORIGIN` must equal the browser's frontend origin.
 - `CORS_ORIGINS` (optional) is a comma-separated allowlist that overrides `WEB_ORIGIN`; use it for local + production at once.
 - Planned production hosts: frontend `rami.hatem-bc-projects.space`, backend `rami-api.hatem-bc-projects.space`; ports 5433 / 6543.
+- Vite (`vite.config.ts`) uses `server.allowedHosts` / `preview.allowedHosts` (domain + `.hatem-bc-projects.space` + localhost). Add any new frontend hostname there or Vite returns **"Blocked request. This host is not allowed."**
 
 If directly exposed on those ports:
 
